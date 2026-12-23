@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutor Profile — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+<section style="padding-top:44px"><div class="wrap" id="profile"></div></section>
+<script src="app.js"></script><script>
+const id=new URLSearchParams(location.search).get('id')||'farhana';
+const t=TUTORS.find(x=>x.id===id)||TUTORS[0];
+document.title=t.name+' — '+t.subject+' Tutor | TutorBridge';
+const reviews=[
+['Rokeya Begum','Parent · HSC student',5,'Clear explanations, regular homework checking and a progress note after every lesson. Marks improved within a month.'],
+['Sakib Hasan','Student',5,'Finally understands the chapters I used to skip. Lessons are structured and never boring.'],
+['Nasrin Akter','Parent · SSC student',4,'Punctual, patient and very organised. Rescheduling is easy when school exams come up.']];
+const similar=TUTORS.filter(x=>x.id!==t.id&&(x.subject===t.subject||x.levels.some(l=>t.levels.includes(l)))).slice(0,3);
+$('#profile').innerHTML=`
+<p><a href="tutors.html">← Back to all tutors</a></p>
+<div class="split" style="align-items:start">
+<div>
+<div class="row" style="align-items:flex-start;gap:22px">
+<img src="${t.img}" alt="${t.name}" style="width:170px;height:200px;object-fit:cover;object-position:top;border-radius:22px;box-shadow:var(--shadow)">
+<div><span class="eyebrow">✓ NID + Certificate Verified</span>
+<h1 style="font-size:2.3rem;margin:.25em 0">${t.name}</h1>
+<p style="color:var(--muted);margin:0">${t.edu}</p>
+<p><span class="stars">★★★★★</span> <b>${t.rating}</b> · ${t.reviews} reviews · ${t.lessons.toLocaleString()} lessons taught · ${t.exp} years experience</p>
+<div class="row"><span class="badge">${t.subject}</span>${t.levels.map(l=>`<span class="badge coral">${l}</span>`).join('')}
+<span class="badge">📍 ${t.area}</span><span class="badge">💻 ${t.mode}</span><span class="badge">🗣 ${t.lang}</span></div></div></div>
+<h2 style="margin-top:34px">About ${t.name.split(' ')[0]}</h2><p style="color:var(--muted)">${t.bio}</p>
+<h2>What students get</h2>
+<div class="steps">
+<div class="step"><h3>📝 Lesson notes</h3><p>Written notes and practice questions after every single lesson.</p></div>
+<div class="step"><h3>🎯 Chapter tests</h3><p>Short tests at the end of each chapter with marked answer scripts.</p></div>
+<div class="step"><h3>📊 Parent reports</h3><p>A monthly progress report showing chapter-wise improvement.</p></div></div>
+<h2 style="margin-top:34px">Parent & student reviews</h2>
+<div class="grid">${reviews.map(([n,r,s,txt])=>`<div class="quote"><div class="stars">${'★'.repeat(s)}${'☆'.repeat(5-s)}</div>
+<p>"${txt}"</p><b>${n}</b><br><span style="color:var(--muted)">${r}</span></div>`).join('')}</div>
+</div>
+<aside class="panel" style="position:sticky;top:96px">
+<p style="margin:0"><span class="price" style="font-size:1.9rem">${taka(t.rate)}</span> <span style="color:var(--muted)">/ hour</span></p>
+<p style="color:var(--muted);margin:.3em 0">First trial lesson <b style="color:var(--teal)">FREE</b> · Free rescheduling up to 6 hours before</p>
+<label>Choose a weekly slot</label>
+<div class="slot-grid" id="slots">${t.slots.map((s,i)=>`<button class="slot" data-slot="${s}" ${i===1?'disabled title="Already booked"':''}>${s}</button>`).join('')}</div>
+<p class="err" id="slot-err"></p>
+<label>Lesson mode</label>
+<select id="mode"><option>Online (video call)</option><option>At student's home</option><option>At tutor's place</option></select>
+<button class="btn coral" style="width:100%;justify-content:center;margin-top:18px" id="book">Book free trial lesson</button>
+<button class="btn ghost" style="width:100%;justify-content:center;margin-top:10px" onclick="toggleFav('${t.id}',null);this.textContent=store.get('favs',[]).includes('${t.id}')?'♥ Saved tutor':'♡ Save tutor'">${store.get('favs',[]).includes(t.id)?'♥ Saved tutor':'♡ Save tutor'}</button>
+<button class="btn ghost" style="width:100%;justify-content:center;margin-top:10px" id="msg">💬 Message tutor</button>
+<p style="font-size:.86rem;color:var(--muted);text-align:center">Responds within ~2 hours · Payment released only after each lesson</p>
+</aside></div>
+<h2 style="margin-top:52px">Similar tutors</h2>
+<div class="grid">${similar.map(tutorCard).join('')}</div>`;
+let chosen='';
+$$('#slots .slot').forEach(b=>b.onclick=()=>{$$('#slots .slot').forEach(x=>x.classList.remove('on'));b.classList.add('on');chosen=b.dataset.slot;$('#slot-err').textContent=''});
+$('#book').onclick=()=>{if(!chosen){$('#slot-err').textContent='Please choose a time slot first.';return}
+  location.href='booking.html?'+new URLSearchParams({tutor:t.id,slot:chosen,mode:$('#mode').value})};
+$('#msg').onclick=()=>{if(!requireLogin())return;
+  const msgs=store.get('messages',[]);msgs.push({tutor:t.name,text:'Hello! I would like to know more about your '+t.subject+' lessons.',at:new Date().toLocaleString()});
+  store.set('messages',msgs);toast('Message sent to '+t.name+' 💬 Reply usually within 2 hours')};
+</script></body></html>

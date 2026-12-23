@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a Lesson — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+<section style="padding-top:44px"><div class="wrap" style="max-width:880px">
+<span class="eyebrow">Booking</span><h1 style="font-size:2.3rem">Confirm your lesson</h1>
+<div id="summary"></div>
+<form class="panel" id="book-form" style="margin-top:24px" novalidate>
+<h3 style="margin-top:0">1 · Learner details</h3>
+<label>Student name *</label><input type="text" id="student" placeholder="e.g. Ayesha Rahman">
+<label>Class / level *</label>
+<select id="level"><option value="">Select class</option><option>Class 1–5 (Primary)</option><option>Class 6–8 (Junior)</option><option>SSC (Class 9–10)</option><option>HSC (Class 11–12)</option><option>Admission</option><option>IELTS / Skills</option></select>
+<label>What should the tutor focus on?</label>
+<textarea id="goal" rows="3" placeholder="e.g. Higher Math chapters 3–5 and creative-question practice before the board exam"></textarea>
+<h3>2 · Choose a package</h3>
+<div class="grid" id="packages" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"></div>
+<label>Promo code</label>
+<div class="row"><input type="text" id="promo" placeholder="Try FIRST10 or EXAM15" style="flex:1"><button type="button" class="btn small ghost" id="apply-promo">Apply</button></div>
+<p id="promo-msg" style="font-weight:700"></p>
+<h3>3 · Payment</h3>
+<label>Payment method</label>
+<select id="pay"><option>bKash</option><option>Nagad</option><option>Card (Visa / Mastercard)</option><option>Bank transfer</option></select>
+<p style="color:var(--muted);font-size:.92rem">Your payment is held safely by TutorBridge and released to the tutor only after each completed lesson. Free trial lessons need no payment.</p>
+<div id="totals" style="background:var(--surface2);border-radius:14px;padding:18px"></div>
+<p class="err" id="err"></p>
+<button class="btn coral" style="width:100%;justify-content:center" type="submit" id="confirm">Confirm booking</button>
+</form>
+<div id="done"></div>
+</div></section>
+<script src="app.js"></script><script>
+const p=new URLSearchParams(location.search);
+const t=TUTORS.find(x=>x.id===p.get('tutor'))||TUTORS[0];
+const slot=p.get('slot')||t.slots[0], mode=p.get('mode')||'Online (video call)';
+let pkg=PACKAGES[0], discount=0;
+$('#summary').innerHTML=`<div class="panel"><div class="row" style="gap:20px">
+<img src="${t.img}" alt="${t.name}" style="width:92px;height:92px;object-fit:cover;object-position:top;border-radius:16px">
+<div><h3 style="margin:0">${t.name} · ${t.subject}</h3>
+<p style="color:var(--muted);margin:.2em 0">★ ${t.rating} (${t.reviews} reviews) · ${taka(t.rate)}/hour · ${t.area}</p>
+<p style="margin:0"><span class="pill">🗓 ${slot}</span> <span class="pill">💻 ${mode}</span> <span class="pill warn">60 minutes</span></p></div>
+<span class="spacer"></span><a class="btn small ghost" href="profile.html?id=${t.id}">Change slot</a></div></div>`;
+function renderPackages(){
+  $('#packages').innerHTML=PACKAGES.map(pk=>`<button type="button" class="step" data-pkg="${pk.id}"
+    style="text-align:left;cursor:pointer;font:inherit;color:inherit;${pkg.id===pk.id?'border:2.5px solid var(--teal);background:var(--chip)':''}">
+    ${pk.pop?'<span class="badge coral">Most popular</span>':''}<h3 style="margin:.3em 0">${pk.name}</h3>
+    <span class="price">${pk.price?taka(pk.price):'FREE'}</span><p style="color:var(--muted);margin:.2em 0">${pk.per}</p></button>`).join('');
+  $$('#packages [data-pkg]').forEach(b=>b.onclick=()=>{pkg=PACKAGES.find(x=>x.id===b.dataset.pkg);renderPackages();renderTotals()});
+}
+function renderTotals(){
+  const disc=Math.round(pkg.price*discount), total=pkg.price-disc;
+  $('#totals').innerHTML=`<div class="row"><span>${pkg.name} (${pkg.lessons} lesson${pkg.lessons>1?'s':''})</span><span class="spacer"></span><b>${taka(pkg.price)}</b></div>
+  ${disc?`<div class="row" style="color:var(--teal)"><span>Promo discount</span><span class="spacer"></span><b>−${taka(disc)}</b></div>`:''}
+  <hr style="border-color:var(--border)"><div class="row" style="font-size:1.15rem"><span>Total due today</span><span class="spacer"></span><b>${taka(total)}</b></div>`;
+  $('#confirm').textContent=total?('Pay '+taka(total)+' & confirm booking'):'Confirm free trial booking';
+}
+$('#apply-promo').onclick=()=>{const code=$('#promo').value.trim().toUpperCase();
+  if(code==='FIRST10'){discount=.10;$('#promo-msg').textContent='✓ FIRST10 applied — 10% off';$('#promo-msg').style.color='var(--teal)'}
+  else if(code==='EXAM15'){discount=.15;$('#promo-msg').textContent='✓ EXAM15 applied — 15% off';$('#promo-msg').style.color='var(--teal)'}
+  else{discount=0;$('#promo-msg').textContent='That code is not valid. Try FIRST10.';$('#promo-msg').style.color='#dc2626'}
+  renderTotals()};
+renderPackages();renderTotals();
+$('#book-form').addEventListener('submit',e=>{e.preventDefault();
+  if(!requireLogin())return;
+  const student=$('#student').value.trim(),level=$('#level').value;
+  if(student.length<3){$('#err').textContent='Please enter the student name.';return}
+  if(!level){$('#err').textContent='Please select the student class / level.';return}
+  $('#err').textContent='';
+  const total=pkg.price-Math.round(pkg.price*discount);
+  const booking={id:'TB-'+Math.floor(100000+Math.random()*900000),tutor:t.name,subject:t.subject,slot,mode,student,level,
+    goal:$('#goal').value.trim(),package:pkg.name,lessons:pkg.lessons,total,pay:$('#pay').value,status:'Confirmed',
+    at:new Date().toLocaleString()};
+  const all=store.get('bookings',[]);all.unshift(booking);store.set('bookings',all);
+  $('#book-form').style.display='none';
+  $('#done').innerHTML=`<div class="panel" style="text-align:center;margin-top:24px">
+  <div style="font-size:3rem">🎉</div><h2>Booking confirmed!</h2>
+  <p>Booking ID <b>${booking.id}</b> · ${t.name} (${t.subject})<br>🗓 ${slot} · ${mode} · for ${student}, ${level}</p>
+  <p style="color:var(--muted)">${total?'Paid '+taka(total)+' via '+booking.pay+'. ':'Free trial — no payment taken. '}
+  ${t.name.split(' ')[0]} will message you before the lesson. Free rescheduling up to 6 hours before.</p>
+  <a class="btn" href="dashboard.html">Go to my dashboard</a> <a class="btn ghost" href="tutors.html">Find more tutors</a></div>`;
+  toast('Booking confirmed 🎉 '+booking.id);
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+</script></body></html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Become a Tutor — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section style="padding-top:44px"><div class="wrap">
+<div class="split" style="align-items:start">
+<div><span class="eyebrow">Teach with TutorBridge</span><h1 style="font-size:2.5rem">Turn your knowledge into income</h1>
+<p style="color:var(--muted)">Join 1,840+ verified tutors teaching online and at home across Bangladesh. Set your own rate and hours — we bring the students, handle payments and protect every lesson.</p>
+<img src="images/online.jpg" alt="A tutor teaching online" style="height:300px;width:100%">
+<h2 style="margin-top:30px">Earnings calculator</h2>
+<label>Your hourly rate (৳): <b id="r-label">৳600</b></label>
+<input type="range" id="r" min="300" max="1500" step="50" value="600" style="width:100%">
+<label>Teaching hours per week: <b id="h-label">15</b></label>
+<input type="range" id="h" min="2" max="40" value="15" style="width:100%">
+<div class="panel" style="box-shadow:none" id="earn"></div>
+</div>
+<form class="panel" id="apply" novalidate>
+<h2 style="margin-top:0">Apply to teach</h2>
+<label>Full name *</label><input type="text" id="a-name" placeholder="Your name as on NID">
+<label>Email *</label><input type="email" id="a-email" placeholder="you@example.com">
+<label>Phone (WhatsApp) *</label><input type="tel" id="a-phone" placeholder="+880 1XXX-XXXXXX">
+<label>Main subject *</label><select id="a-subject"><option value="">Select subject</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>English</option><option>Bangla</option><option>ICT & Coding</option><option>Accounting</option><option>Other</option></select>
+<label>Highest qualification *</label><input type="text" id="a-edu" placeholder="e.g. MSc Physics, University of Dhaka">
+<label>Years of teaching experience</label><input type="number" id="a-exp" min="0" max="40" value="3">
+<label>Preferred mode</label><select id="a-mode"><option>Online</option><option>Home tuition</option><option>Both</option></select>
+<label>About your teaching</label><textarea id="a-bio" rows="3" placeholder="Classes you teach, results your students achieved…"></textarea>
+<p class="err" id="a-err"></p>
+<button class="btn coral" style="width:100%;justify-content:center" type="submit">Submit application</button>
+<p style="font-size:.88rem;color:var(--muted)">Next steps: NID + certificate verification, a 20-minute teaching demo, then your profile goes live. Most tutors are approved within 3 working days.</p>
+</form></div>
+<div id="applied"></div>
+<section><div class="sec-head"><span class="eyebrow">Tutor stories</span><h2>Teaching on their own terms</h2></div>
+<div class="grid">
+<div class="quote"><div class="stars">★★★★★</div><p>"I teach 18 hours a week from home in Rajshahi and earn more than my previous coaching-centre job — with payments always on time."</p><b>Tanvir Hasan</b><br><span style="color:var(--muted)">Chemistry tutor · 1,190 lessons</span></div>
+<div class="quote"><div class="stars">★★★★★</div><p>"The parent progress reports do the marketing for me. My slots stay full months ahead."</p><b>Farhana Rahman</b><br><span style="color:var(--muted)">Mathematics tutor · 1,840 lessons</span></div>
+<div class="quote"><div class="stars">★★★★★</div><p>"Verification took two days. My first student booked the same week my profile went live."</p><b>Imran Sheikh</b><br><span style="color:var(--muted)">ICT & Coding tutor · 1,340 lessons</span></div>
+</div></section>
+</div></section>
+<script src="app.js"></script><script>
+function earn(){const r=+document.querySelector('#r').value,h=+document.querySelector('#h').value;
+document.querySelector('#r-label').textContent=taka(r);document.querySelector('#h-label').textContent=h;
+const gross=r*h*4.33,net=Math.round(gross*.85);
+document.querySelector('#earn').innerHTML=`<div class="row"><span>Monthly lessons income</span><span class="spacer"></span><b>${taka(Math.round(gross))}</b></div>
+<div class="row"><span>After 15% platform fee</span><span class="spacer"></span><b style="color:var(--teal);font-size:1.2rem">${taka(net)}/month</b></div>
+<p style="color:var(--muted);font-size:.9rem">Paid weekly by bKash or bank transfer. Top tutors earn ৳60,000+/month.</p>`}
+document.querySelector('#r').addEventListener('input',earn);document.querySelector('#h').addEventListener('input',earn);earn();
+document.querySelector('#apply').addEventListener('submit',e=>{e.preventDefault();
+const name=document.querySelector('#a-name').value.trim(),email=document.querySelector('#a-email').value.trim(),
+phone=document.querySelector('#a-phone').value.trim(),sub=document.querySelector('#a-subject').value,edu=document.querySelector('#a-edu').value.trim();
+const err=document.querySelector('#a-err');
+if(name.length<3){err.textContent='Please enter your full name.';return}
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Please enter a valid email.';return}
+if(phone.replace(/\D/g,'').length<10){err.textContent='Please enter a valid phone number.';return}
+if(!sub){err.textContent='Please select your main subject.';return}
+if(edu.length<5){err.textContent='Please enter your highest qualification.';return}
+err.textContent='';
+const apps=store.get('tutorApps',[]);apps.unshift({name,email,phone,subject:sub,edu,at:new Date().toLocaleString()});store.set('tutorApps',apps);
+document.querySelector('#apply').style.display='none';
+document.querySelector('#applied').innerHTML=`<div class="panel" style="text-align:center;margin-top:26px"><div style="font-size:3rem">🎓</div>
+<h2>Application received, ${name.split(' ')[0]}!</h2><p style="color:var(--muted)">Our verification team will email <b>${email}</b> within 2 working days to schedule your NID check and teaching demo for ${sub}.</p>
+<a class="btn" href="tutors.html">See live tutor profiles</a></div>`;
+toast('Tutor application submitted 🎓');window.scrollTo({top:0,behavior:'smooth'})});
+</script>
+</body></html>

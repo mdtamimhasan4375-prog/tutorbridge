@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create Account — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="auth"><form class="panel" id="f" novalidate>
+<span class="eyebrow">Free forever to join</span><h1 style="font-size:2rem">Create your account</h1>
+<p style="color:var(--muted)">Book a free trial lesson in under two minutes. No card required.</p>
+<label>Full name</label><input type="text" id="name" placeholder="Your name" autocomplete="name">
+<label>Email</label><input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+<label>I am a…</label><select id="role"><option>Parent / Student</option><option>Tutor</option></select>
+<label>Password (8+ characters)</label><input type="password" id="pw" placeholder="Create a password" autocomplete="new-password">
+<label>Confirm password</label><input type="password" id="pw2" placeholder="Repeat password" autocomplete="new-password">
+<p class="err" id="err"></p>
+<button class="btn coral" style="width:100%;justify-content:center" type="submit">Create free account</button>
+<p style="text-align:center">Already have an account? <a href="login.html">Log in</a></p>
+</form></div>
+<script src="app.js"></script><script>
+document.querySelector('#f').addEventListener('submit',async e=>{e.preventDefault();
+const name=document.querySelector('#name').value.trim(),email=document.querySelector('#email').value.trim().toLowerCase(),
+role=document.querySelector('#role').value,pw=document.querySelector('#pw').value,pw2=document.querySelector('#pw2').value;
+const err=document.querySelector('#err');
+if(name.length<3){err.textContent='Please enter your full name.';return}
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Please enter a valid email.';return}
+if(pw.length<8){err.textContent='Password must be at least 8 characters.';return}
+if(pw!==pw2){err.textContent='Passwords do not match.';return}
+const all=users();if(all.some(u=>u.email===email)){err.textContent='An account with that email already exists. Log in instead.';return}
+const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+all.push({name,email,role,salt,hash:await hashPw(pw,salt)});store.set('users',all);store.set('session',email);
+toast('Account created 🎉 Your free trial lesson awaits');
+setTimeout(()=>location.href='tutors.html',800)});
+</script>
+</body></html>

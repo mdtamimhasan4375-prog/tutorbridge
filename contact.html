@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section style="padding-top:44px"><div class="wrap">
+<span class="eyebrow">Contact</span><h1 style="font-size:2.4rem">Talk to a human</h1>
+<div class="split" style="align-items:start">
+<form class="panel" id="f" novalidate>
+<label>Your name *</label><input type="text" id="name" placeholder="Your name">
+<label>Email *</label><input type="email" id="email" placeholder="you@example.com">
+<label>Topic</label><select id="topic"><option>Help choosing a tutor</option><option>Booking or payment</option><option>Become a tutor</option><option>Report a problem</option><option>Something else</option></select>
+<label>Message *</label><textarea id="msg" rows="5" placeholder="How can we help?"></textarea>
+<p class="err" id="err"></p>
+<button class="btn coral" style="width:100%;justify-content:center" type="submit">Send message</button>
+</form>
+<div>
+<div class="panel" style="box-shadow:none"><h3 style="margin-top:0">📍 Office</h3>
+<p>House 21, Road 7, Uttara<br>Dhaka 1230, Bangladesh</p>
+<h3>📞 Phone & WhatsApp</h3><p>+880 1700-000000<br>Sat–Thu, 9 AM – 9 PM</p>
+<h3>✉️ Email</h3><p>hello@tutorbridge.example<br>support@tutorbridge.example</p>
+<h3>⏱ Response time</h3><p>Most messages answered within 2 working hours.</p></div>
+<img src="images/desk.jpg" alt="TutorBridge support team at work" style="border-radius:20px;margin-top:20px;height:240px;width:100%;object-fit:cover">
+</div></div>
+<div id="sent"></div>
+</div></section>
+<script src="app.js"></script><script>
+document.querySelector('#f').addEventListener('submit',e=>{e.preventDefault();
+const name=document.querySelector('#name').value.trim(),email=document.querySelector('#email').value.trim(),msg=document.querySelector('#msg').value.trim();
+const err=document.querySelector('#err');
+if(name.length<3){err.textContent='Please enter your name.';return}
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Please enter a valid email.';return}
+if(msg.length<10){err.textContent='Please write a little more so we can help.';return}
+err.textContent='';
+const all=store.get('contactMsgs',[]);all.unshift({name,email,topic:document.querySelector('#topic').value,msg,at:new Date().toLocaleString()});
+store.set('contactMsgs',all);
+document.querySelector('#sent').innerHTML=`<div class="panel" style="text-align:center;margin-top:26px"><div style="font-size:2.6rem">✉️</div>
+<h2>Message sent, ${name.split(' ')[0]}!</h2><p style="color:var(--muted)">We will reply to <b>${email}</b> within 2 working hours (Sat–Thu, 9 AM–9 PM).</p></div>`;
+e.target.reset();toast('Message sent ✉️')});
+</script>
+</body></html>

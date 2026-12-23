@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TutorBridge — Verified Tutors in Bangladesh | Online & Home Tuition</title><meta name="description" content="Find NID-verified tutors for SSC, HSC, admission, IELTS and skills. Book a free trial lesson online or at home, anywhere in Bangladesh.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section class="hero"><div class="wrap hero-grid">
+<div><span class="eyebrow">✓ 1,840+ verified tutors · All 64 districts</span>
+<h1>The right tutor changes <em>everything.</em></h1>
+<p>Search identity-verified tutors by subject, class and budget, read real parent reviews, and book a <b>free trial lesson</b> — online or at your home.</p>
+<form class="searchbar" id="hero-search">
+<input type="text" id="hs-q" placeholder="Subject or tutor name — e.g. Physics">
+<select id="hs-level"><option value="">Any class</option><option>Primary</option><option>SSC</option><option>HSC</option><option>Admission</option><option>IELTS</option><option>Skills</option></select>
+<button class="btn coral" type="submit">Find tutors</button></form>
+<p style="font-size:.92rem;color:var(--muted)">★★★★★ 4.8/5 from 12,460 parent reviews · First lesson free · bKash, Nagad & card</p></div>
+<div style="position:relative"><img class="main" src="images/hero.jpg" alt="A verified TutorBridge tutor teaching a student">
+<div class="float-card"><b>2,315 lessons</b><br>booked this week across Bangladesh</div></div>
+</div></section>
+<div class="wrap stats">
+<div class="stat"><b>1,840+</b><span>Verified tutors</span></div>
+<div class="stat"><b>96,500+</b><span>Lessons completed</span></div>
+<div class="stat"><b>4.8/5</b><span>Parent rating</span></div>
+<div class="stat"><b>64</b><span>Districts covered</span></div></div>
+
+<section><div class="wrap"><div class="sec-head"><span class="eyebrow">Top rated this month</span>
+<h2>Tutors parents recommend most</h2><p>Every tutor passes NID verification, certificate checks and a teaching demo before their first lesson.</p></div>
+<div class="grid" id="featured"></div>
+<p style="text-align:center;margin-top:28px"><a class="btn" href="tutors.html">Browse all tutors →</a></p></div></section>
+
+<section style="background:var(--surface2)"><div class="wrap"><div class="sec-head"><span class="eyebrow">How it works</span>
+<h2>From search to first lesson in a day</h2></div><div class="steps">
+<div class="step"><b class="num">01</b><h3>Search & compare</h3><p>Filter by subject, class, price, mode and area. Compare up to 3 tutors side by side.</p></div>
+<div class="step"><b class="num">02</b><h3>Book a free trial</h3><p>Pick a real time slot from the tutor's weekly availability. The first lesson is free.</p></div>
+<div class="step"><b class="num">03</b><h3>Learn & track</h3><p>Lessons online or at home, with notes, homework and a monthly progress report for parents.</p></div>
+<div class="step"><b class="num">04</b><h3>Pay safely</h3><p>Pay by bKash, Nagad or card. Money is released to the tutor only after each lesson.</p></div>
+</div></div></section>
+
+<section><div class="wrap"><div class="sec-head"><span class="eyebrow">Subjects</span><h2>What do you want to learn?</h2></div>
+<div class="grid" id="subjects"></div></div></section>
+
+<section style="background:var(--surface2)"><div class="wrap split">
+<img src="images/online.jpg" alt="Student learning online with a tutor">
+<div><span class="eyebrow">Trust & safety</span><h2>Verified before they teach. Reviewed after every lesson.</h2>
+<p style="color:var(--muted)">No anonymous tutors. Every TutorBridge teacher clears five checks before appearing in search:</p>
+<div id="checks"></div>
+<a class="btn" href="about.html" style="margin-top:14px">How verification works</a></div></div></section>
+
+<section><div class="wrap"><div class="sec-head"><span class="eyebrow">Parent stories</span><h2>Results families can see</h2></div>
+<div class="grid">
+<div class="quote"><div class="stars">★★★★★</div><p>"My daughter went from 58 to 92 in HSC Higher Math in one term. The monthly progress report showed exactly which chapters improved."</p><b>Rokeya Begum</b><br><span style="color:var(--muted)">Parent · Dhanmondi, Dhaka</span></div>
+<div class="quote"><div class="stars">★★★★★</div><p>"We tried three local tutors before TutorBridge. The verified profile, real reviews and free trial made choosing easy — Physics finally clicks for my son."</p><b>Abdul Karim</b><br><span style="color:var(--muted)">Parent · Chattogram</span></div>
+<div class="quote"><div class="stars">★★★★★</div><p>"IELTS writing feedback after every lesson took me from 6.0 to 7.5 in eight weeks. Now preparing for my Masters in Canada."</p><b>Tanisha Rahman</b><br><span style="color:var(--muted)">IELTS student · Uttara</span></div>
+</div></div></section>
+
+<section><div class="wrap"><div class="cta"><h2>Your first lesson is free</h2>
+<p>Create a free account, pick a tutor, choose a slot — no card required.</p>
+<a class="btn coral" href="signup.html">Create free account</a> <a class="btn ghost" href="tutors.html">Find a tutor</a></div></div></section>
+<script src="app.js"></script><script>
+$('#featured').innerHTML=[...TUTORS].sort((a,b)=>b.rating-a.rating||b.reviews-a.reviews).slice(0,4).map(tutorCard).join('');
+$('#subjects').innerHTML=SUBJECTS.map(s=>`<article class="card"><div class="photo"><img src="${s.img}" alt="${s.name} tutoring"></div>
+<div class="body"><h3>${s.name}</h3><p>${s.desc}</p><div class="meta"><span>${s.tutors} tutors</span><span>from ${taka(s.from)}/hr</span></div>
+<a class="btn small" href="tutors.html?subject=${encodeURIComponent(s.name)}" style="align-self:flex-start">Find ${s.name} tutors</a></div></article>`).join('');
+$('#checks').innerHTML=[['NID identity verification',100],['Certificate & degree check',100],['Teaching demo assessment',96],['Background & reference check',100],['Parent review after every lesson',98]]
+.map(([s,v])=>`<div class="row" style="margin:12px 0"><span style="width:250px;font-weight:700">✓ ${s}</span><div class="bar" style="flex:1"><i style="width:${v}%"></i></div><b>${v}%</b></div>`).join('');
+$('#hero-search').addEventListener('submit',e=>{e.preventDefault();const q=$('#hs-q').value.trim(),l=$('#hs-level').value;
+location.href='tutors.html?'+new URLSearchParams({q,level:l})});
+</script></body></html>

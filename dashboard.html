@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section style="padding-top:44px"><div class="wrap" id="dash"></div></section>
+<script src="app.js"></script><script>
+const u=currentUser();
+if(!u){document.querySelector('#dash').innerHTML=`<div class="panel" style="text-align:center;max-width:520px;margin:40px auto">
+<h2>Please log in</h2><p style="color:var(--muted)">Your bookings, saved tutors and messages live here.</p>
+<a class="btn" href="login.html">Log in</a> <a class="btn ghost" href="signup.html">Create account</a></div>`}
+else{
+const bookings=store.get('bookings',[]),favs=store.get('favs',[]),msgs=store.get('messages',[]);
+const spent=bookings.reduce((s,b)=>s+b.total,0),lessons=bookings.reduce((s,b)=>s+b.lessons,0);
+document.querySelector('#dash').innerHTML=`
+<span class="eyebrow">My dashboard</span><h1 style="font-size:2.3rem">Assalamu alaikum, ${u.name.split(' ')[0]} 👋</h1>
+<div class="stats" style="margin:24px 0">
+<div class="stat"><b>${bookings.length}</b><span>Bookings</span></div>
+<div class="stat"><b>${lessons}</b><span>Lessons in packages</span></div>
+<div class="stat"><b>${taka(spent)}</b><span>Total invested</span></div>
+<div class="stat"><b>${favs.length}</b><span>Saved tutors</span></div></div>
+
+<h2>My bookings</h2>
+${bookings.length?`<div class="panel" style="overflow-x:auto"><table><tr><th>Booking</th><th>Tutor</th><th>Slot</th><th>Student</th><th>Package</th><th>Total</th><th>Status</th><th></th></tr>
+${bookings.map((b,i)=>`<tr><td><b>${b.id}</b><br><span style="color:var(--muted)">${b.at}</span></td>
+<td>${b.tutor}<br><span style="color:var(--muted)">${b.subject}</span></td><td>${b.slot}<br><span style="color:var(--muted)">${b.mode}</span></td>
+<td>${b.student}<br><span style="color:var(--muted)">${b.level}</span></td><td>${b.package}</td><td>${b.total?taka(b.total):'FREE'}</td>
+<td><span class="pill ${b.status==='Cancelled'?'bad':''}">${b.status}</span></td>
+<td>${b.status==='Confirmed'?`<button class="btn small ghost" onclick="cancelBooking(${i})">Cancel</button>`:''}</td></tr>`).join('')}
+</table></div>`:`<div class="panel" style="text-align:center"><h3>No bookings yet</h3>
+<p style="color:var(--muted)">Your first trial lesson is free — pick a tutor and a slot.</p>
+<a class="btn coral" href="tutors.html">Find a tutor</a></div>`}
+
+<h2 style="margin-top:44px">Saved tutors</h2>
+${favs.length?`<div class="grid">${favs.map(id=>TUTORS.find(t=>t.id===id)).filter(Boolean).map(tutorCard).join('')}</div>`
+:'<p style="color:var(--muted)">Tap the ♥ on any tutor card to save them here. <a href="tutors.html">Browse tutors →</a></p>'}
+
+<h2 style="margin-top:44px">Messages</h2>
+${msgs.length?`<div class="panel">${msgs.map(m=>`<p style="border-bottom:1px solid var(--border);padding-bottom:12px">
+<b>To ${m.tutor}</b> <span style="color:var(--muted)">· ${m.at}</span><br>${m.text}</p>`).join('')}
+<p style="color:var(--muted)">Tutors usually reply within 2 hours during the day.</p></div>`
+:'<p style="color:var(--muted)">No messages yet. Message a tutor from their profile page.</p>'}
+
+<h2 style="margin-top:44px">Account</h2>
+<div class="panel"><p><b>${u.name}</b> · ${u.email} · ${u.role||'Parent / Student'}</p>
+<div class="row"><a class="btn small" href="pricing.html">Buy lesson package</a>
+<a class="btn small ghost" href="become.html">Become a tutor</a>
+<button class="btn small ghost" onclick="logout()">Log out</button></div></div>`;
+}
+function cancelBooking(i){const all=store.get('bookings',[]);all[i].status='Cancelled';store.set('bookings',all);
+toast('Booking '+all[i].id+' cancelled — refund to original method within 7 days');setTimeout(()=>location.reload(),900)}
+</script>
+</body></html>

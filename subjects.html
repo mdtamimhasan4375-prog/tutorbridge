@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subjects — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section style="padding-top:44px"><div class="wrap">
+<span class="eyebrow">Subjects</span><h1 style="font-size:2.4rem">Learn anything, at any level</h1>
+<p style="color:var(--muted);max-width:640px">From Class 1 reading to BUET admission and IELTS — pick a subject to see verified tutors, starting prices and class levels.</p>
+<div class="filters"><input type="text" id="q" placeholder="Search subjects…" style="flex:1;min-width:200px">
+<select id="sort"><option value="tutors">Most tutors</option><option value="price">Lowest starting price</option><option value="name">Name A–Z</option></select></div>
+<div class="grid" id="grid"></div>
+<div class="cta" style="margin-top:48px"><h2>Not sure which tutor fits?</h2><p>Tell us the class and goal — we will shortlist three verified tutors within one working day.</p>
+<a class="btn coral" href="contact.html">Get a free shortlist</a></div>
+</div></section>
+<script src="app.js"></script><script>
+function render(){const q=document.querySelector('#q').value.toLowerCase(),s=document.querySelector('#sort').value;
+let list=SUBJECTS.filter(x=>x.name.toLowerCase().includes(q));
+list.sort((a,b)=>s==='price'?a.from-b.from:s==='name'?a.name.localeCompare(b.name):b.tutors-a.tutors);
+document.querySelector('#grid').innerHTML=list.length?list.map(x=>`<article class="card"><div class="photo"><img src="${x.img}" alt="${x.name} tutoring"></div>
+<div class="body"><h3>${x.name}</h3><p>${x.desc}</p><div class="meta"><span>${x.tutors} verified tutors</span><span>from ${taka(x.from)}/hour</span></div>
+<div class="row"><span class="badge">Primary</span><span class="badge">SSC</span><span class="badge">HSC</span><span class="badge coral">Admission</span></div>
+<a class="btn small" href="tutors.html?subject=${encodeURIComponent(x.name)}" style="align-self:flex-start">See ${x.name} tutors →</a></div></article>`).join('')
+:'<div class="panel" style="grid-column:1/-1;text-align:center"><h3>No subject matches</h3><p style="color:var(--muted)">Try "Math", "English" or "Physics".</p></div>'}
+document.querySelector('#q').addEventListener('input',render);document.querySelector('#sort').addEventListener('change',render);render();
+</script>
+</body></html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find Tutors — TutorBridge</title><meta name="description" content="Search, filter and compare verified tutors by subject, class, price and mode.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section style="padding-top:44px"><div class="wrap">
+<span class="eyebrow">Tutor directory</span><h1 style="font-size:2.4rem">Find your tutor</h1>
+<p style="color:var(--muted);max-width:640px">Every tutor below is NID + certificate verified. Save favourites, compare up to three side by side, and book a free trial lesson.</p>
+<div class="filters">
+<input type="text" id="f-q" placeholder="Search name or subject…" style="flex:1;min-width:180px">
+<select id="f-subject"><option value="">All subjects</option></select>
+<select id="f-level"><option value="">Any class</option><option>Primary</option><option>SSC</option><option>HSC</option><option>Admission</option><option>IELTS</option><option>Skills</option></select>
+<select id="f-mode"><option value="">Online or home</option><option>Online</option><option>Home</option></select>
+<select id="f-price"><option value="9999">Any price</option><option value="450">Up to ৳450/hr</option><option value="600">Up to ৳600/hr</option><option value="750">Up to ৳750/hr</option></select>
+<select id="f-sort"><option value="rating">Sort: Top rated</option><option value="price-low">Price: Low to high</option><option value="price-high">Price: High to low</option><option value="lessons">Most lessons</option><option value="exp">Most experienced</option></select>
+<button class="chip" id="f-fav">♥ Saved only</button>
+</div>
+<p id="count" style="font-weight:700;color:var(--muted)"></p>
+<div class="grid" id="results"></div>
+<div id="empty" class="panel" style="display:none;text-align:center"><h3>No tutors match those filters</h3>
+<p style="color:var(--muted)">Try a wider price range or a different subject — new verified tutors join every week.</p>
+<button class="btn" onclick="resetFilters()">Reset filters</button></div>
+
+<div id="compare" style="margin-top:56px"></div>
+</div></section>
+<script src="app.js"></script><script>
+const params=new URLSearchParams(location.search);
+$('#f-subject').innerHTML='<option value="">All subjects</option>'+[...new Set(TUTORS.map(t=>t.subject))].map(s=>`<option ${params.get('subject')===s?'selected':''}>${s}</option>`).join('');
+if(params.get('q'))$('#f-q').value=params.get('q');
+if(params.get('level'))$('#f-level').value=params.get('level');
+let favOnly=false;
+$('#f-fav').onclick=e=>{favOnly=!favOnly;e.target.classList.toggle('on',favOnly);refreshTutors()};
+function resetFilters(){$('#f-q').value='';$('#f-subject').value='';$('#f-level').value='';$('#f-mode').value='';$('#f-price').value='9999';favOnly=false;$('#f-fav').classList.remove('on');refreshTutors()}
+window.refreshTutors=function(){
+  const q=$('#f-q').value.toLowerCase(),sub=$('#f-subject').value,lvl=$('#f-level').value,mode=$('#f-mode').value,max=+$('#f-price').value,sort=$('#f-sort').value;
+  const favs=store.get('favs',[]);
+  let list=TUTORS.filter(t=>(!q||t.name.toLowerCase().includes(q)||t.subject.toLowerCase().includes(q)||t.area.toLowerCase().includes(q))
+    &&(!sub||t.subject===sub)&&(!lvl||t.levels.includes(lvl))&&(!mode||t.mode.includes(mode))&&t.rate<=max&&(!favOnly||favs.includes(t.id)));
+  list.sort((a,b)=>sort==='price-low'?a.rate-b.rate:sort==='price-high'?b.rate-a.rate:sort==='lessons'?b.lessons-a.lessons:sort==='exp'?b.exp-a.exp:b.rating-a.rating||b.reviews-a.reviews);
+  $('#results').innerHTML=list.map(tutorCard).join('');
+  $('#empty').style.display=list.length?'none':'block';
+  $('#count').textContent=list.length+' verified tutor'+(list.length===1?'':'s')+' found';
+  renderCompare();
+};
+function renderCompare(){
+  const ids=store.get('compare',[]),box=$('#compare');
+  if(ids.length<2){box.innerHTML=ids.length?'<div class="panel" style="text-align:center"><h3>Compare tutors</h3><p style="color:var(--muted)">Add one more tutor with the Compare button to see them side by side.</p></div>':'';return}
+  const ts=ids.map(id=>TUTORS.find(t=>t.id===id));
+  const row=(label,fn)=>`<tr><th>${label}</th>${ts.map(t=>`<td>${fn(t)}</td>`).join('')}</tr>`;
+  box.innerHTML=`<div class="panel" style="overflow-x:auto"><h2 style="margin-top:0">Compare tutors</h2><table>
+  ${row('',t=>`<img src="${t.img}" alt="${t.name}" style="width:90px;height:90px;object-fit:cover;object-position:top;border-radius:14px"><br><b>${t.name}</b>`)}
+  ${row('Subject',t=>t.subject)}${row('Classes',t=>t.levels.join(', '))}${row('Rate',t=>'<b>'+taka(t.rate)+'/hour</b>')}
+  ${row('Rating',t=>'★ '+t.rating+' ('+t.reviews+' reviews)')}${row('Lessons taught',t=>t.lessons.toLocaleString())}
+  ${row('Experience',t=>t.exp+' years')}${row('Mode',t=>t.mode)}${row('Area',t=>t.area)}${row('Languages',t=>t.lang)}
+  ${row('Education',t=>t.edu)}
+  ${row('',t=>`<a class="btn small" href="profile.html?id=${t.id}">View & book</a>`)}
+  </table></div>`;
+}
+['f-q','f-subject','f-level','f-mode','f-price','f-sort'].forEach(id=>$('#'+id).addEventListener('input',refreshTutors));
+refreshTutors();
+</script></body></html>

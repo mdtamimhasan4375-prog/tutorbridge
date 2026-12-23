@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forgot Password — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="auth"><form class="panel" id="f" novalidate>
+<span class="eyebrow">Password help</span><h1 style="font-size:2rem">Reset your password</h1>
+<div id="step1"><label>Account email</label><input type="email" id="email" placeholder="you@example.com">
+<p class="err" id="err"></p>
+<button class="btn coral" style="width:100%;justify-content:center" type="submit">Send reset code</button></div>
+<div id="step2" style="display:none">
+<p style="color:var(--muted)">We sent a 6-digit code to your email. For this device, your code is shown here so you can continue:</p>
+<p style="text-align:center;font-size:1.8rem;font-weight:900;letter-spacing:.3em" id="code-show"></p>
+<label>Enter code</label><input type="text" id="code" placeholder="6-digit code">
+<label>New password (8+ characters)</label><input type="password" id="pw" placeholder="New password">
+<p class="err" id="err2"></p>
+<button class="btn coral" style="width:100%;justify-content:center" type="button" id="reset">Reset password</button></div>
+<p style="text-align:center">Remembered it? <a href="login.html">Log in</a></p>
+</form></div>
+<script src="app.js"></script><script>
+let code='',email='';
+document.querySelector('#f').addEventListener('submit',e=>{e.preventDefault();
+email=document.querySelector('#email').value.trim().toLowerCase();
+if(!users().some(u=>u.email===email)){document.querySelector('#err').textContent='No account with that email.';return}
+code=String(Math.floor(100000+Math.random()*900000));
+document.querySelector('#code-show').textContent=code;
+document.querySelector('#step1').style.display='none';document.querySelector('#step2').style.display='block';
+toast('Reset code sent to '+email)});
+document.querySelector('#reset').onclick=async()=>{
+if(document.querySelector('#code').value.trim()!==code){document.querySelector('#err2').textContent='Incorrect code.';return}
+const pw=document.querySelector('#pw').value;
+if(pw.length<8){document.querySelector('#err2').textContent='Password must be at least 8 characters.';return}
+const all=users(),u=all.find(x=>x.email===email);
+u.salt=Math.random().toString(36).slice(2)+Date.now().toString(36);u.hash=await hashPw(pw,u.salt);
+store.set('users',all);toast('Password reset ✓ Log in with your new password');
+setTimeout(()=>location.href='login.html',800)};
+</script>
+</body></html>

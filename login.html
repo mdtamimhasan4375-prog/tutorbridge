@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log In — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="auth"><form class="panel" id="f" novalidate>
+<span class="eyebrow">Welcome back</span><h1 style="font-size:2rem">Log in to TutorBridge</h1>
+<label>Email</label><input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+<label>Password</label><input type="password" id="pw" placeholder="Your password" autocomplete="current-password">
+<p class="err" id="err"></p>
+<button class="btn coral" style="width:100%;justify-content:center" type="submit">Log in</button>
+<p style="text-align:center"><a href="forgot.html">Forgot password?</a> · New here? <a href="signup.html">Create free account</a></p>
+</form></div>
+<script src="app.js"></script><script>
+document.querySelector('#f').addEventListener('submit',async e=>{e.preventDefault();
+const email=document.querySelector('#email').value.trim().toLowerCase(),pw=document.querySelector('#pw').value;
+const u=users().find(x=>x.email===email);
+if(!u){document.querySelector('#err').textContent='No account with that email. Create one free.';return}
+if(await hashPw(pw,u.salt)!==u.hash){document.querySelector('#err').textContent='Incorrect password. Try again or reset it.';return}
+store.set('session',email);toast('Welcome back, '+u.name.split(' ')[0]+' 👋');
+setTimeout(()=>location.href='dashboard.html',700)});
+</script>
+</body></html>

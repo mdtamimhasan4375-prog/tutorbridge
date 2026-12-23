@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson Packages — TutorBridge</title><link rel="stylesheet" href="style.css"></head><body>
+
+<section style="padding-top:44px"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Pricing</span><h1 style="font-size:2.4rem">Simple lesson packages</h1>
+<p>Start with a free trial. Packages work with any tutor, never expire within 12 months, and unused lessons are refundable.</p></div>
+<div class="grid" id="packs" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
+<section style="padding-bottom:0"><div class="split">
+<img src="images/group.jpg" alt="Students learning together with a tutor">
+<div><span class="eyebrow">Cost estimator</span><h2>What will a term cost?</h2>
+<label>Lessons per week</label><input type="range" id="per-week" min="1" max="6" value="3" style="width:100%">
+<label>Average tutor rate (৳/hour): <b id="rate-label">৳600</b></label>
+<input type="range" id="rate" min="350" max="1000" step="50" value="600" style="width:100%">
+<div class="panel" style="box-shadow:none;margin-top:18px" id="estimate"></div>
+</div></div></section>
+<div class="sec-head" style="margin-top:56px"><h2>Pricing questions</h2></div>
+<details><summary>Is the first lesson really free?</summary><p>Yes — one full 60-minute trial lesson with any tutor, no card required. You only pay if you continue.</p></details>
+<details><summary>Can I switch tutors mid-package?</summary><p>Any time. Remaining lessons move to your new tutor at no extra cost.</p></details>
+<details><summary>How do refunds work?</summary><p>Unused lessons are refunded to your original payment method within 7 working days, no questions asked.</p></details>
+</div></section>
+<script src="app.js"></script><script>
+document.querySelector('#packs').innerHTML=PACKAGES.map(p=>`<article class="card" style="${p.pop?'border:2.5px solid var(--coral)':''}">
+<div class="body">${p.pop?'<span class="badge coral">Most popular</span>':''}<h3>${p.name}</h3>
+<p><span class="price" style="font-size:2rem">${p.price?taka(p.price):'FREE'}</span></p><p>${p.per}</p>
+<ul style="padding-left:18px;color:var(--muted)">${p.feats.map(f=>'<li>'+f+'</li>').join('')}</ul>
+<a class="btn ${p.pop?'coral':''}" href="tutors.html" style="margin-top:auto;justify-content:center">${p.price?'Choose a tutor':'Book free trial'}</a></div></article>`).join('');
+function estimate(){const w=+document.querySelector('#per-week').value,r=+document.querySelector('#rate').value;
+document.querySelector('#rate-label').textContent=taka(r);
+const month=w*4*r,term=w*12*r;
+document.querySelector('#estimate').innerHTML=`<div class="row"><span>${w} lesson${w>1?'s':''}/week × ${taka(r)}</span><span class="spacer"></span></div>
+<div class="row"><span>Per month (4 weeks)</span><span class="spacer"></span><b>${taka(month)}</b></div>
+<div class="row"><span>Per term (12 weeks)</span><span class="spacer"></span><b>${taka(term)}</b></div>
+<p style="color:var(--muted);font-size:.9rem">Package discounts save 12–26% on these rates. Promo codes FIRST10 and EXAM15 apply at booking.</p>`}
+document.querySelector('#per-week').addEventListener('input',estimate);document.querySelector('#rate').addEventListener('input',estimate);estimate();
+</script>
+</body></html>
